@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 
-export default function Dashboard({ user, onOpenFolder, onLogout }) {
+export default function Dashboard({ user, onOpenFolder, onLogout, onOpenAdmin }) {
   const [folders, setFolders] = useState([])
   const [loading, setLoading] = useState(true)
   const [newFolderName, setNewFolderName] = useState('')
   const [progressByFolder, setProgressByFolder] = useState({})
+  const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {
     loadFolders()
+    checkAdmin()
   }, [])
+
+  async function checkAdmin() {
+    const { data } = await supabase
+      .from('admins')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle()
+    setIsAdmin(!!data)
+  }
 
   async function loadFolders() {
     setLoading(true)
@@ -82,7 +93,12 @@ export default function Dashboard({ user, onOpenFolder, onLogout }) {
           <div className="eyebrow">Exam Tracker</div>
           <h1>Your folders</h1>
         </div>
-        <button className="btn-ghost" onClick={onLogout}>Log out</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {isAdmin && (
+            <button className="btn-ghost" onClick={onOpenAdmin}>Admin view</button>
+          )}
+          <button className="btn-ghost" onClick={onLogout}>Log out</button>
+        </div>
       </header>
 
       <form className="add-row" onSubmit={addFolder}>

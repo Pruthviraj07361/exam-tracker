@@ -4,12 +4,13 @@ import Auth from './components/Auth'
 import Dashboard from './components/Dashboard'
 import FolderView from './components/FolderView'
 import SubjectView from './components/SubjectView'
+import AdminView from './components/AdminView'
 import './index.css'
 
 export default function App() {
   const [session, setSession] = useState(null)
   const [checkingSession, setCheckingSession] = useState(true)
-  const [view, setView] = useState('dashboard') // 'dashboard' | 'folder' | 'subject'
+  const [view, setView] = useState('dashboard') // 'dashboard' | 'folder' | 'subject' | 'admin'
   const [activeFolder, setActiveFolder] = useState(null)
   const [activeSubject, setActiveSubject] = useState(null)
 
@@ -51,7 +52,12 @@ export default function App() {
             setView('folder')
           }}
           onLogout={handleLogout}
+          onOpenAdmin={() => setView('admin')}
         />
+      )}
+
+      {view === 'admin' && (
+        <AdminView onBack={() => setView('dashboard')} />
       )}
 
       {view === 'folder' && activeFolder && (
