@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { supabase } from '../supabaseClient'
 
 // Turns a display name into a stable fake email Supabase can use internally.
-// e.g. "Pruthviraj K" -> "pruthviraj-k@examtracker.local"
+// e.g. "Pruthviraj K" -> "pruthviraj-k@examtracker-app.com"
 function nameToEmail(name) {
   const slug = name
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-  return `${slug}@examtracker.local`
+  return `${slug}@examtracker-app.com`
 }
 
 export default function Auth() {
