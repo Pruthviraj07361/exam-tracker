@@ -28,7 +28,7 @@ export default function AdminView({ onBack }) {
       })
       const totalDone = folderDetails.reduce((a, f) => a + f.done, 0)
       const totalAll = folderDetails.reduce((a, f) => a + f.total, 0)
-      return { email: profile.email, folderDetails, totalDone, totalAll }
+      return { name: profile.display_name || profile.email, folderDetails, totalDone, totalAll }
     })
 
     setUserStats(stats)
@@ -57,9 +57,9 @@ export default function AdminView({ onBack }) {
         {userStats.map((u) => {
           const pct = u.totalAll ? Math.round((u.totalDone / u.totalAll) * 100) : 0
           return (
-            <div className="folder-card" key={u.email} style={{ cursor: 'default' }}>
+            <div className="folder-card" key={u.name} style={{ cursor: 'default' }}>
               <div className="folder-card-top">
-                <span className="folder-name">{u.email}</span>
+                <span className="folder-name">{u.name}</span>
               </div>
               <div className="folder-stat">{u.totalDone} / {u.totalAll} lectures done overall</div>
               <div className="bar-track" style={{ marginBottom: 10 }}>

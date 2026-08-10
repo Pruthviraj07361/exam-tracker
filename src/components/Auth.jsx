@@ -1,30 +1,54 @@
 import { useState } from 'react'
 import { supabase } from '../supabaseClient'
 
+// Turns a display name into a stable fake email Supabase can use internally.
+// e.g. "Pruthviraj K" -> "pruthviraj-k@examtracker.local"
+function nameToEmail(name) {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `${slug}@examtracker.local`
+}
+
 export default function Auth() {
   const [mode, setMode] = useState('login') // 'login' | 'signup'
-  const [email, setEmail] = useState('')
+  const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
-    setInfo('')
     setLoading(true)
+
+    const trimmedName = name.trim()
+    if (!trimmedName) {
+      setError('Please enter a name.')
+      setLoading(false)
+      return
+    }
+    const email = nameToEmail(trimmedName)
 
     if (mode === 'login') {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) setError(error.message)
+      if (error) setError('Wrong name or password.')
     } else {
-      const { error } = await supabase.auth.signUp({ email, password })
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: trimmedName } },
+      })
       if (error) {
-        setError(error.message)
-      } else {
-        setInfo('Account created. Check your email to confirm, then log in.')
+        if (error.message.toLowerCase().includes('already registered')) {
+          setError('That name is taken — try adding a number, e.g. "Rahul2".')
+        } else {
+          setError(error.message)
+        }
       }
+      // With email confirmation off, a successful signUp logs the user in immediately.
     }
     setLoading(false)
   }
@@ -39,13 +63,13 @@ export default function Auth() {
         </p>
 
         <form onSubmit={handleSubmit}>
-          <label>Email</label>
+          <label>Name</label>
           <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             required
-            placeholder="you@example.com"
+            placeholder="Your name"
           />
 
           <label>Password</label>
@@ -59,7 +83,6 @@ export default function Auth() {
           />
 
           {error && <div className="auth-error">{error}</div>}
-          {info && <div className="auth-info">{info}</div>}
 
           <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? 'Please wait...' : mode === 'login' ? 'Log in' : 'Sign up'}
@@ -71,7 +94,6 @@ export default function Auth() {
           onClick={() => {
             setMode(mode === 'login' ? 'signup' : 'login')
             setError('')
-            setInfo('')
           }}
         >
           {mode === 'login' ? "No account? Sign up" : 'Already have an account? Log in'}
